@@ -1,0 +1,7 @@
+postgres:
+  image: postgres:17-alpine
+  storage: 2Gi
+kafka:
+  image: apache/kafka:4.1.0
+redis:
+  image: redis:7-alpine

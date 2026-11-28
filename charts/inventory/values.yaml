@@ -1,0 +1,9 @@
+replicaCount: 1
+image:
+  repository: kube-microservice/api
+  tag: dev
+  pullPolicy: IfNotPresent
+env:
+  DATABASE_URL: "postgresql+psycopg://inventory_user:local-inventory-password@local-postgres:5432/inventory_db"
+  KAFKA_BOOTSTRAP_SERVERS: "local-kafka:29092"
+

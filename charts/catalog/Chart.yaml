@@ -1,0 +1,6 @@
+apiVersion: v2
+name: catalog
+version: 0.1.0
+appVersion: "0.1.0"
+type: application
+description: Local catalog API service

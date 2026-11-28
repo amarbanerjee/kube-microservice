@@ -1,0 +1,10 @@
+replicaCount: 1
+image:
+  repository: kube-microservice/api
+  tag: dev
+  pullPolicy: IfNotPresent
+env:
+  DATABASE_URL: "postgresql+psycopg://catalog_user:local-catalog-password@local-postgres:5432/catalog_db"
+  REDIS_URL: "redis://local-redis:6379/0"
+  CORS_ORIGINS: "http://localhost:5173"
+

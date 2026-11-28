@@ -1,0 +1,93 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: local-postgres-init
+  labels:
+    app.kubernetes.io/name: local-postgres
+data:
+  01-init.sql: |
+    CREATE USER catalog_user WITH PASSWORD 'local-catalog-password';
+    CREATE USER orders_user WITH PASSWORD 'local-orders-password';
+    CREATE USER inventory_user WITH PASSWORD 'local-inventory-password';
+    CREATE DATABASE catalog_db OWNER catalog_user;
+    CREATE DATABASE orders_db OWNER orders_user;
+    CREATE DATABASE inventory_db OWNER inventory_user;
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: local-postgres
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: local-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: local-postgres
+spec:
+  serviceName: local-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: local-postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: local-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: {{ .Values.postgres.image | quote }}
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: POSTGRES_USER
+              value: postgres
+            - name: POSTGRES_PASSWORD
+              value: local-postgres-password
+            - name: POSTGRES_DB
+              value: postgres
+          ports:
+            - name: postgres
+              containerPort: 5432
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U postgres"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U postgres"]
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 768Mi
+      volumes:
+        - name: init
+          configMap:
+            name: local-postgres-init
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: {{ .Values.postgres.storage | quote }}
+

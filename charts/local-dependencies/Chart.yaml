@@ -1,0 +1,6 @@
+apiVersion: v2
+name: local-dependencies
+version: 0.1.0
+appVersion: "0.1.0"
+type: application
+description: Local-only PostgreSQL, Kafka, and Redis dependencies for Minikube
