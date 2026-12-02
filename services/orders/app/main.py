@@ -18,13 +18,18 @@ from pydantic import BaseModel, Field as PydanticField
 from sqlalchemy import Column, String, text
 from sqlalchemy.types import Text
 from sqlmodel import Field, Session, SQLModel, create_engine, select
+from services.database import get_database_connect_args, get_database_url
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("orders")
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+psycopg://orders_user:local-orders-password@localhost:5432/orders_db")
+DATABASE_URL = get_database_url()
 KAFKA_BOOTSTRAP_SERVERS = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
 CATALOG_URL = os.getenv("CATALOG_URL", "http://localhost:8001")
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+engine = create_engine(
+    DATABASE_URL,
+    pool_pre_ping=True,
+    connect_args=get_database_connect_args(DATABASE_URL),
+)
 producer: AIOKafkaProducer | None = None
 
 

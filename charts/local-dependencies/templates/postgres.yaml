@@ -1,3 +1,4 @@
+{{- if .Values.postgres.enabled }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -5,13 +6,17 @@ metadata:
   labels:
     app.kubernetes.io/name: local-postgres
 data:
-  01-init.sql: |
-    CREATE USER catalog_user WITH PASSWORD 'local-catalog-password';
-    CREATE USER orders_user WITH PASSWORD 'local-orders-password';
-    CREATE USER inventory_user WITH PASSWORD 'local-inventory-password';
+  01-init.sh: |
+    #!/bin/sh
+    set -eu
+    psql --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" --set ON_ERROR_STOP=1 <<SQL
+    CREATE USER catalog_user WITH PASSWORD '${CATALOG_DB_PASSWORD}';
+    CREATE USER orders_user WITH PASSWORD '${ORDERS_DB_PASSWORD}';
+    CREATE USER inventory_user WITH PASSWORD '${INVENTORY_DB_PASSWORD}';
     CREATE DATABASE catalog_db OWNER catalog_user;
     CREATE DATABASE orders_db OWNER orders_user;
     CREATE DATABASE inventory_db OWNER inventory_user;
+    SQL
 ---
 apiVersion: v1
 kind: Service
@@ -49,9 +54,27 @@ spec:
             - name: POSTGRES_USER
               value: postgres
             - name: POSTGRES_PASSWORD
-              value: local-postgres-password
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.postgres.credentialsSecretName | quote }}
+                  key: POSTGRES_PASSWORD
             - name: POSTGRES_DB
               value: postgres
+            - name: CATALOG_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.postgres.credentialsSecretName | quote }}
+                  key: CATALOG_DB_PASSWORD
+            - name: ORDERS_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.postgres.credentialsSecretName | quote }}
+                  key: ORDERS_DB_PASSWORD
+            - name: INVENTORY_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.postgres.credentialsSecretName | quote }}
+                  key: INVENTORY_DB_PASSWORD
           ports:
             - name: postgres
               containerPort: 5432
@@ -90,4 +113,5 @@ spec:
         resources:
           requests:
             storage: {{ .Values.postgres.storage | quote }}
+{{- end }}
 

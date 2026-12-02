@@ -1,9 +1,18 @@
 replicaCount: 1
+serviceAccountName: ""
+databaseSecretProviderClass: ""
+envSecretName: local-db-credentials
+databaseDriver: postgresql+psycopg
+databaseHost: local-postgres
+databasePort: 5432
+databaseName: inventory_db
+databaseUser: inventory_user
+databasePasswordKey: INVENTORY_DB_PASSWORD
+databaseCredentialsSecret: local-db-credentials
 image:
   repository: kube-microservice/api
   tag: dev
   pullPolicy: IfNotPresent
 env:
-  DATABASE_URL: "postgresql+psycopg://inventory_user:local-inventory-password@local-postgres:5432/inventory_db"
   KAFKA_BOOTSTRAP_SERVERS: "local-kafka:29092"
 

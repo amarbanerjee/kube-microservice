@@ -1,10 +1,19 @@
 replicaCount: 1
+serviceAccountName: ""
+databaseSecretProviderClass: ""
+envSecretName: local-db-credentials
+databaseDriver: postgresql+psycopg
+databaseHost: local-postgres
+databasePort: 5432
+databaseName: catalog_db
+databaseUser: catalog_user
+databasePasswordKey: CATALOG_DB_PASSWORD
+databaseCredentialsSecret: local-db-credentials
 image:
   repository: kube-microservice/api
   tag: dev
   pullPolicy: IfNotPresent
 env:
-  DATABASE_URL: "postgresql+psycopg://catalog_user:local-catalog-password@local-postgres:5432/catalog_db"
   REDIS_URL: "redis://local-redis:6379/0"
   CORS_ORIGINS: "http://localhost:5173"
 

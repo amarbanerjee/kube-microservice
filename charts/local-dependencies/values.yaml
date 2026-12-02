@@ -1,6 +1,8 @@
 postgres:
+  enabled: true
   image: postgres:17-alpine
   storage: 2Gi
+  credentialsSecretName: local-db-credentials
 kafka:
   image: apache/kafka:4.1.0
 redis:

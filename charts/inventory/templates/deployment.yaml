@@ -18,6 +18,9 @@ spec:
         app.kubernetes.io/name: {{ .Chart.Name }}
         app.kubernetes.io/instance: {{ .Release.Name }}
     spec:
+      {{- with .Values.serviceAccountName }}
+      serviceAccountName: {{ . | quote }}
+      {{- end }}
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -35,9 +38,32 @@ spec:
               containerPort: 8000
               protocol: TCP
           env:
+            {{- if .Values.databaseSecretProviderClass }}
+            - name: DATABASE_URL_FILE
+              value: /mnt/secrets-store/DATABASE_URL
+            {{- end }}
+            {{- if not .Values.databaseSecretProviderClass }}
+            - name: DATABASE_DRIVER
+              value: {{ .Values.databaseDriver | quote }}
+            - name: DATABASE_HOST
+              value: {{ .Values.databaseHost | quote }}
+            - name: DATABASE_PORT
+              value: {{ .Values.databasePort | quote }}
+            - name: DATABASE_NAME
+              value: {{ .Values.databaseName | quote }}
+            - name: DATABASE_USER
+              value: {{ .Values.databaseUser | quote }}
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.databaseCredentialsSecret | quote }}
+                  key: {{ .Values.databasePasswordKey | quote }}
+            {{- end }}
             {{- range $key, $value := .Values.env }}
+            {{- if and $value (not (and $.Values.databaseSecretProviderClass (eq $key "DATABASE_URL"))) }}
             - name: {{ $key }}
               value: {{ $value | quote }}
+            {{- end }}
             {{- end }}
           securityContext:
             allowPrivilegeEscalation: false
@@ -47,6 +73,11 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            {{- if .Values.databaseSecretProviderClass }}
+            - name: secrets-store-inline
+              mountPath: /mnt/secrets-store
+              readOnly: true
+            {{- end }}
           startupProbe:
             httpGet:
               path: /healthz
@@ -74,3 +105,11 @@ spec:
       volumes:
         - name: tmp
           emptyDir: {}
+        {{- if .Values.databaseSecretProviderClass }}
+        - name: secrets-store-inline
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ .Values.databaseSecretProviderClass | quote }}
+        {{- end }}

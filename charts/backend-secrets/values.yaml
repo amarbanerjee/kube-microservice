@@ -1,0 +1,2 @@
+secretArn: "arn:aws:secretsmanager:ap-southeast-2:201820368612:secret:kube-microservice-dev/application-P3XKXe"
+region: ap-southeast-2

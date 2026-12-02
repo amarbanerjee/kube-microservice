@@ -1,0 +1,9 @@
+alb:
+  scheme: internet-facing
+  targetType: ip
+  healthcheckPath: /healthz
+
+frontend:
+  enabled: false
+  serviceName: frontend-frontend
+  servicePort: 8080

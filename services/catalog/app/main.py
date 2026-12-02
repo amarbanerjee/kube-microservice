@@ -13,12 +13,17 @@ from redis import Redis
 from redis.exceptions import RedisError
 from sqlalchemy import text
 from sqlmodel import Field, Session, SQLModel, create_engine, select
+from services.database import get_database_connect_args, get_database_url
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("catalog")
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+psycopg://catalog_user:local-catalog-password@localhost:5432/catalog_db")
+DATABASE_URL = get_database_url()
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+engine = create_engine(
+    DATABASE_URL,
+    pool_pre_ping=True,
+    connect_args=get_database_connect_args(DATABASE_URL),
+)
 cache = Redis.from_url(REDIS_URL, decode_responses=True, socket_connect_timeout=1, socket_timeout=1)
 
 

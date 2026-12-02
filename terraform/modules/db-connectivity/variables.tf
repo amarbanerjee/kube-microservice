@@ -1,0 +1,9 @@
+variable "eks_vpc_id" { type = string }
+variable "eks_vpc_cidr" { type = string }
+variable "eks_route_table_ids" { type = list(string) }
+variable "eks_private_subnet_cidrs" { type = list(string) }
+variable "database_vpc_id" { type = string }
+variable "database_vpc_cidr" { type = string }
+variable "database_route_table_ids" { type = list(string) }
+variable "database_security_group_id" { type = string }
+variable "tags" { type = map(string) }

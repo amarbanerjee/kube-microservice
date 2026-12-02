@@ -1,0 +1,6 @@
+apiVersion: v2
+name: backend-secrets
+version: 0.1.0
+appVersion: "0.1.0"
+type: application
+description: EKS Pod Identity and Secrets Manager CSI resources for backend database credentials
